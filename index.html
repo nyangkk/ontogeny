@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ontogeny</title>
+<meta name="description" content="환경값을 조절하고 형태를 빚어 나만의 생명체를 만드는 인터랙티브 웹사이트. 노출되는 환경에 따라 배아의 모습이 달라집니다.">
+<meta name="author" content="Soi kim">
+<meta name="keywords" content="Ontogeny, 배아, 인터랙티브, 환경오염, 시각디자인, Soi kim">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ontogeny">
+<meta property="og:description" content="환경값을 조절하고 형태를 빚어 나만의 생명체를 만드는 인터랙티브 웹사이트.">
+<meta name="theme-color" content="#fdfdfd">
 <style>
 @font-face{font-family:'Neujoh';src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610081905@r/r/느좋체R.woff2') format('woff2');font-weight:400;font-display:swap;font-stretch:75%;size-adjust:115%}
 @font-face{font-family:'Neujoh';src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610081905@r/r/느좋체B.woff2') format('woff2');font-weight:700;font-display:swap;font-stretch:75%;size-adjust:115%}
@@ -121,6 +128,9 @@ input[type=range]::-moz-range-thumb{width:7px;height:7px;border-radius:50%}
 .spec{background:#fff;color:#000;--fg:#000;border-width:2.5px;backdrop-filter:none;-webkit-backdrop-filter:none}
 :root.dark .spec{background:#0b0a14;color:#f4f4f6;--fg:#f4f4f6;border-color:#f4f4f6}
 .note{font-size:12px;line-height:1.45}
+.credit{bottom:calc(42px + env(safe-area-inset-bottom,0px))}
+.copy{position:absolute;left:24px;bottom:calc(20px + env(safe-area-inset-bottom,0px));font-size:10.5px;color:var(--hi)}
+@media (max-width:760px){.copy{bottom:calc(6px + env(safe-area-inset-bottom,0px))}.spec{bottom:calc(28px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -128,7 +138,7 @@ input[type=range]::-moz-range-thumb{width:7px;height:7px;border-radius:50%}
 <div id="err">이 브라우저에서는 WebGL을 사용할 수 없습니다.</div>
 
 <div class="top">
-<div id="lab">ONTOGENY</div>
+<h1 id="lab">ONTOGENY</h1>
 <div class="tabs"><button class="dot act" data-p="pe">Environment<em>환경값</em></button><button class="dot" data-p="pb">Body<em>형태값</em></button></div>
 </div>
 
@@ -599,6 +609,7 @@ function renderInfo(){
  document.getElementById('info').innerHTML='<div class="logo">ONTOGENY</div>'
  +'<div class="meta"><p>'+date+'</p><p>Viewing: Specimen</p></div>'
  +'<div class="credit"><p>Specimen No. '+sid+'</p></div>'
+ +'<div class="copy">© 2026 Soi kim All rights reserved.</div>'
  +'<div class="spec"><div class="wide"><span class="t">Final specimen</span><span class="t">Week 12</span></div>'
  +'<div class="wide"><span>변이 지수</span><b class="num">'+Math.round(Math.min(1.3,MUv)*100)+'</b></div>'
  +'<div class="l">뿔 <b>'+HN+'</b></div><div>눈 <b>'+ey+'</b></div>'
@@ -664,7 +675,10 @@ function frame(now){
  const tm=now/1000,dt=Math.min(.05,tm-last);
  last=tm;
  ema+=(dt-ema)*.04;
- if(tm-lt>1.5&&ema>.034&&RS>.5){RS*=.85;size();lt=tm;ema=.02}
+ if(tm>5&&tm-lt>2){
+  if(ema>.034&&RS>.5){RS*=.85;size();lt=tm;ema=.02}
+  else if(ema<.019&&RS<1){RS=Math.min(1,RS/.85);size();lt=tm}
+ }
  if(S.g<1){S.g=Math.min(1,S.g+dt/GROW_SEC);const gi=document.querySelector('input[data-k="g"]');if(gi)gi.value=Math.round(S.g*100)}
  boost-=dt;
  for(const k in S)V[k]+=(S[k]-V[k])*Math.min(1,dt*(boost>0?9:5));
